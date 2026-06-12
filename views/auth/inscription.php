@@ -1,11 +1,6 @@
 <div class="carte-action w-p">
     <h2 class="titre-centre titre-sans-marge-haut">Rejoindre le centre Five M2L</h2>
 
-    <?php
-    require_once '../models/ModelEquipe.php';
-    $listeEquipes = ModelEquipe::getAllEquipes();
-    ?>
-
     <p class="sous-titre-centre">Crée ton profil joueur pour inscrire ton équipe aux prochains tournois.</p>
 
     <form action="index.php?action=traiter_inscription_joueur" method="POST">

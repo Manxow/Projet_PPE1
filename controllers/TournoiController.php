@@ -11,14 +11,20 @@ class TournoiController
     {
         // 1. On récupère la liste basique des tournois
         $tournois = ModelTournoi::getTournoisDisponibles();
+        $idEquipeSession = isset($_SESSION['idTeam']) ? (int)$_SESSION['idTeam'] : null;
 
-        // 🎯 LE NOUVEAU BLOC EST ICI : 
-        // On parcourt la liste et on ajoute les poules pour les tournois en cours
+        // Complète les données à afficher pour chaque tournoi
         foreach ($tournois as &$t) {
+            $t['est_deja_inscrit'] = false;
+            if ($idEquipeSession) {
+                $t['est_deja_inscrit'] = ModelTournoi::estDejaInscrit($idEquipeSession, $t['id_tournoi']);
+            }
+
             if ($t['statut'] === 'en_cours') {
                 $t['poules'] = ModelPoule::getPoulesComplet($t['id_tournoi']);
                 $t['classements'] = ModelMatch::getClassementsTournoi($t['id_tournoi']);
                 $t['phases_finales'] = ModelPhaseFinale::getPhasesFinalesTournoi($t['id_tournoi']);
+                $t['matchs_tournoi'] = ModelMatch::getMatchsTournoi($t['id_tournoi']);
             } elseif ($t['statut'] !== 'termine') {
                 // Avant le lancement (ouvert/complet/a_venir), on montre les participants.
                 $t['participants'] = ModelTournoi::getParticipantsTournoi($t['id_tournoi']);
@@ -33,6 +39,7 @@ class TournoiController
             $t['classements']     = ModelMatch::getClassementsTournoi($t['id_tournoi']);
             $t['phases_finales']  = ModelPhaseFinale::getPhasesFinalesTournoi($t['id_tournoi']);
             $t['classement_final'] = ModelPhaseFinale::getClassementFinal($t['id_tournoi']);
+            $t['matchs_tournoi']  = ModelMatch::getMatchsTournoi($t['id_tournoi']);
         }
         unset($t);
 

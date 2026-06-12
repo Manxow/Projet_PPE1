@@ -10,7 +10,7 @@ class StatsController
     {
         $typePage = 'onglet';
         $fichierVue = 'tabs/statistiques.php';
-        $estConnecte = isset($_SESSION['joueur']);
+        $estConnecte = isset($_SESSION['id_joueur']);
         $action = 'statistiques';
         require_once __DIR__ . '/../views/layout.php';
     }

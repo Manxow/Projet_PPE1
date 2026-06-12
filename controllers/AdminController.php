@@ -8,7 +8,7 @@ require_once __DIR__ . '/../models/ModelEquipe.php';
 
 class AdminController
 {
-    // Sécurité stricte : on vérifie que c'est bien un admin
+    // Sécurité: on vérifie que c'est bien un admin
     private function verifierAdmin()
     {
         if (!isset($_SESSION['id_joueur']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
@@ -29,7 +29,7 @@ class AdminController
         $equipesEnAttente = ModelEquipe::getEquipesEnAttente();
         $equipesValidees = ModelEquipe::getEquipesValidees();
 
-        // NOUVEAU : On récupère aussi les tournois pour l'onglet gestion
+        //On récupère aussi les tournois pour l'onglet gestion
         require_once __DIR__ . '/../models/ModelTournoi.php';
         $listeTournois = ModelTournoi::getTournoisDisponibles();
 
@@ -96,7 +96,7 @@ class AdminController
             }
         }
 
-        // --- REDIRECTION INTELLIGENTE ---
+        // Redirection
         $provenance = $_POST['provenance'] ?? 'tournoi';
         if ($provenance === 'admin_panel') {
             header('Location: index.php?action=admin_panel&sous_onglet=tournois');
@@ -229,7 +229,7 @@ class AdminController
             exit();
         }
 
-        // 2. LE TIRAGE AU SORT (Magie de PHP)
+        // 2. Tirage au sort
         shuffle($equipes); // Mélange l'ordre du tableau aléatoirement
 
         // 3. RÉPARTITION

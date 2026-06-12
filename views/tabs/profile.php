@@ -1,6 +1,37 @@
 <div class="carte-action w-p">
     <div class="form-container">
         <div class="form">
+            <?php
+            $monJoueur = $monJoueur ?? new class {
+                public function getNomUtilisateur()
+                {
+                    return '';
+                }
+                public function getNom()
+                {
+                    return '';
+                }
+                public function getPrenom()
+                {
+                    return '';
+                }
+                public function getPoste()
+                {
+                    return '';
+                }
+                public function getNiveau()
+                {
+                    return '';
+                }
+                public function getEquipe()
+                {
+                    return null;
+                }
+            };
+            $listeEquipes = $listeEquipes ?? [];
+            $nomTeam = $nomTeam ?? null;
+            ?>
+
             <h1 class="titre-centre">Profil de <?php echo htmlspecialchars($monJoueur->getNomUtilisateur()); ?></h1>
 
             <?php if (isset($_SESSION['flash_message_succes'])): ?>

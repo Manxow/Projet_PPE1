@@ -1,5 +1,20 @@
 <?php
 
+$match = $match ?? [
+    'nom_equipe1' => '',
+    'nom_equipe2' => '',
+    'id_equipe1' => null,
+    'id_equipe2' => null,
+    'statut' => '',
+    'date_match' => null,
+    'id_rencontre' => null,
+    'buts_equipe1_saisie1' => null,
+    'buts_equipe2_saisie1' => null,
+    'buts_equipe1_saisie2' => null,
+    'buts_equipe2_saisie2' => null,
+    'buts_equipe1_final' => null,
+    'buts_equipe2_final' => null,
+];
 $id_equipe_utilisateur = $_SESSION['idTeam'] ?? null;
 
 ?>

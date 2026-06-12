@@ -21,7 +21,6 @@ class ModelPhaseFinale
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
         $pdo->exec($sql);
 
-        // Schéma unique impose pour garder un code clair et lisible.
         self::verifierSchemaConforme($pdo);
     }
 
@@ -36,7 +35,7 @@ class ModelPhaseFinale
         foreach ($attendues as $colonne) {
             if (!in_array($colonne, $colonnes, true)) {
                 throw new RuntimeException(
-                    "Le schéma de phase_finale n'est pas conforme. Exécute d'abord config/sql/phase_finale.sql (DROP + CREATE) puis recharge la page."
+                    "Le schéma de phase_finale n'est pas conforme. Vérifie la structure de la table puis recharge la page."
                 );
             }
         }
@@ -309,12 +308,15 @@ class ModelPhaseFinale
         $pdo->beginTransaction();
         try {
             foreach ($appairements as $item) {
-                $insMatch = $pdo->prepare("INSERT INTO rencontre (id_tournoi, id_equipe1, id_equipe2, phase, statut)
-                                           VALUES (:id_t, :eq1, :eq2, '1_4-finale', 'à_jouer')");
+                $dateMatch = ModelMatch::calculerProchaineDateMatch($id_tournoi, (int)$item['eq1'], (int)$item['eq2']);
+
+                $insMatch = $pdo->prepare("INSERT INTO rencontre (id_tournoi, id_equipe1, id_equipe2, date_match, phase, statut)
+                                           VALUES (:id_t, :eq1, :eq2, :date_match, '1_4-finale', 'à_jouer')");
                 $insMatch->execute([
                     ':id_t' => $id_tournoi,
                     ':eq1' => $item['eq1'],
                     ':eq2' => $item['eq2'],
+                    ':date_match' => $dateMatch,
                 ]);
 
                 $idMatch = (int)$pdo->lastInsertId();
@@ -393,12 +395,15 @@ class ModelPhaseFinale
 
         $pdo->beginTransaction();
         try {
-            $insMatch = $pdo->prepare("INSERT INTO rencontre (id_tournoi, id_equipe1, id_equipe2, phase, statut)
-                                       VALUES (:id_t, :eq1, :eq2, '1_2-finale', 'à_jouer')");
+            $dateMatch = ModelMatch::calculerProchaineDateMatch($id_tournoi, (int)$vainqueurA, (int)$vainqueurB);
+
+            $insMatch = $pdo->prepare("INSERT INTO rencontre (id_tournoi, id_equipe1, id_equipe2, date_match, phase, statut)
+                                       VALUES (:id_t, :eq1, :eq2, :date_match, '1_2-finale', 'à_jouer')");
             $insMatch->execute([
                 ':id_t' => $id_tournoi,
                 ':eq1' => $vainqueurA,
                 ':eq2' => $vainqueurB,
+                ':date_match' => $dateMatch,
             ]);
 
             $idMatch = (int)$pdo->lastInsertId();
@@ -447,12 +452,15 @@ class ModelPhaseFinale
 
         $pdo->beginTransaction();
         try {
-            $insMatch = $pdo->prepare("INSERT INTO rencontre (id_tournoi, id_equipe1, id_equipe2, phase, statut)
-                                       VALUES (:id_t, :eq1, :eq2, 'finale', 'à_jouer')");
+            $dateMatch = ModelMatch::calculerProchaineDateMatch($id_tournoi, (int)$vainqueur1, (int)$vainqueur2);
+
+            $insMatch = $pdo->prepare("INSERT INTO rencontre (id_tournoi, id_equipe1, id_equipe2, date_match, phase, statut)
+                                       VALUES (:id_t, :eq1, :eq2, :date_match, 'finale', 'à_jouer')");
             $insMatch->execute([
                 ':id_t' => $id_tournoi,
                 ':eq1' => $vainqueur1,
                 ':eq2' => $vainqueur2,
+                ':date_match' => $dateMatch,
             ]);
 
             $idMatch = (int)$pdo->lastInsertId();

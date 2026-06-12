@@ -13,7 +13,7 @@ class EquipeController
     {
         $estConnecte = isset($_SESSION['id_joueur']);
         $aUneEquipe = false;
-        $statutEquipe = ''; // NOUVEAU : On prépare la variable pour la vue
+        $statutEquipe = ''; // Variable utilisée par la vue
 
         $listeEquipesValidees = ModelEquipe::getEquipesValidees();
 
@@ -42,7 +42,7 @@ class EquipeController
                     $codeAccesEquipe = $equipeDuJoueur['code_acces'];
                     $idCapitaine = $equipeDuJoueur['id_createur'];
 
-                    // NOUVEAU : On récupère le statut de l'équipe (en_attente ou valide)
+                    // Récupère le statut de l'équipe (en_attente ou valide)
                     $statutEquipe = $equipeDuJoueur['statut'];
 
                     // On récupère les joueurs de l'équipe
@@ -82,7 +82,7 @@ class EquipeController
 
         $id_joueur = $_SESSION['id_joueur'];
 
-        // --- 🔒 NOUVEAU VERROU DE SÉCURITÉ ---
+        // Vérification de sécurité
         // On s'assure qu'il n'a pas DÉJÀ une équipe avant de le laisser en créer une !
         require_once __DIR__ . '/../models/ModelJoueur.php';
         $joueurVerif = ModelJoueur::getJoueurById($id_joueur);
@@ -107,7 +107,7 @@ class EquipeController
         $id_nouvelle_equipe = ModelEquipe::creerEquipe($nom_equipe, $nouveau_code, $id_joueur);
 
         // 5. On met à jour le joueur pour l'intégrer automatiquement à SON équipe !
-        // (On réutilise la super méthode qu'on a faite tout à l'heure)
+        // Réutilise la méthode existante
         require_once __DIR__ . '/../models/ModelJoueur.php';
         ModelJoueur::updateEquipeJoueur($id_joueur, $id_nouvelle_equipe);
 
@@ -115,7 +115,7 @@ class EquipeController
         $_SESSION['idTeam'] = $id_nouvelle_equipe;
         $_SESSION['nomTeam'] = $nom_equipe;
 
-        // 7. On redirige avec les félicitations
+        // 7. Redirection après création
         $_SESSION['flash_message_succes'] = "Félicitations Capitaine ! Ton équipe '$nom_equipe' a été créée. Elle est en attente de validation par l'administrateur.";
         header('Location: index.php?action=equipe');
         exit;
@@ -143,7 +143,7 @@ class EquipeController
 
         if ($infoEquipe && $infoEquipe['id_createur'] == $id_joueur && $infoEquipe['statut'] === 'en_attente') {
 
-            // 2. On réutilise la méthode de l'admin pour dissoudre l'équipe proprement !
+            // 2. Réutilise la méthode d'administration pour dissoudre l'équipe
             ModelEquipe::refuserEquipe($id_equipe);
 
             // 3. On nettoie la session du joueur pour qu'il redevienne "Sans équipe"
@@ -195,7 +195,7 @@ class EquipeController
             exit;
         }
 
-        // 6. Si on arrive ici, c'est que le code est BON ! On met à jour le joueur.
+        // 6. Le code est valide, mise à jour du joueur
         ModelJoueur::updateEquipeJoueur($id_joueur, $id_equipe);
 
         // On récupère le nom de la nouvelle équipe pour le message de succès
@@ -203,9 +203,9 @@ class EquipeController
 
         // On met à jour les infos en session pour un affichage fluide
         $_SESSION['idTeam'] = $id_equipe;
-        $_SESSION['nomTeam'] = $nomEquipeRejointe; // On le stocke en session, c'est très pratique !
+        $_SESSION['nomTeam'] = $nomEquipeRejointe; // Synchronise l'équipe en session
 
-        // 7. On félicite le joueur de manière personnalisée
+        // 7. Message de confirmation
         $_SESSION['flash_message_succes'] = "Félicitations ! Tu as bien rejoint l'équipe '" . htmlspecialchars($nomEquipeRejointe) . "'.";
 
         header('Location: index.php?action=equipe');
@@ -229,7 +229,7 @@ class EquipeController
         // On détache le joueur de son équipe en base de données
         ModelJoueur::quitterEquipe($id_joueur);
 
-        // On n'oublie pas de vider sa session pour que l'affichage se mette à jour !
+        // Met à jour la session pour refléter le départ de l'équipe
         unset($_SESSION['idTeam']);
         unset($_SESSION['nomTeam']);
 

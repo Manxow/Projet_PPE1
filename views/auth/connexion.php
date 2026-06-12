@@ -1,6 +1,11 @@
 <div class="carte-action w-p">
     <h2 class="titre-centre titre-sans-marge-haut">Connexion au vestiaire</h2>
 
+    <?php
+    $formDataConnexion = $_SESSION['form_data_connexion'] ?? [];
+    unset($_SESSION['form_data_connexion']);
+    ?>
+
     <form action="index.php?action=traiter_connexion" method="POST">
         <?php if (isset($_SESSION['flash_message_erreur'])): ?>
             <div class="alerte alerte-erreur">
@@ -12,7 +17,7 @@
         <div class="form-groupe-vertical">
             <label for="user">Login du joueur :</label>
             <input type="text" id="user" name="user"
-                value="<?= isset($_SESSION['nom_utilisateur']) ? htmlspecialchars($_SESSION['nom_utilisateur']) : '' ?>"
+                value="<?= htmlspecialchars($formDataConnexion['user'] ?? '') ?>"
                 required>
         </div>
 

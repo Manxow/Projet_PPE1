@@ -16,7 +16,7 @@ class AuthController
         $listeEquipes = ModelEquipe::getAllEquipes();
         $typePage = 'auth';
         $fichierVue = 'auth/inscription.php';
-        $estConnecte = isset($_SESSION['joueur']);
+        $estConnecte = isset($_SESSION['id_joueur']);
         require_once __DIR__ . '/../views/layout.php';
     }
 
@@ -24,7 +24,7 @@ class AuthController
     {
         $typePage = 'auth';
         $fichierVue = 'auth/connexion.php';
-        $estConnecte = isset($_SESSION['joueur']);
+        $estConnecte = isset($_SESSION['id_joueur']);
         require_once __DIR__ . '/../views/layout.php';
     }
 
@@ -63,7 +63,7 @@ class AuthController
         $niveau = $_POST['lvl'] ?? '';
 
 
-        // 2. NOUVEAU : On sauvegarde les champs (SAUF les mots de passe) dans la session
+        // On sauvegarde les champs (SAUF les mots de passe) dans la session
         // au cas où on devrait recharger la page avec une erreur.
         $_SESSION['form_data'] = [
             'user' => $identifiant,
@@ -73,11 +73,11 @@ class AuthController
             'lvl' => $niveau,
         ];
 
-        // --- NOUVEAU : Vérification de la robustesse du mot de passe ---
+        // --- Vérification de la robustesse du mot de passe ---
         $longueurOk = strlen($mdp) >= 8;
         $majusculeOk = preg_match('/[A-Z]/', $mdp); // Au moins une lettre de A à Z
         $minusculeOk = preg_match('/[a-z]/', $mdp); // Au moins une lettre de a à z
-        $chiffreOk = preg_match('/[0-9]/', $mdp); // NOUVEAU : Au moins un chiffre
+        $chiffreOk = preg_match('/[0-9]/', $mdp); // Au moins un chiffre
         $specialOk = preg_match('/[^a-zA-Z0-9]/', $mdp); // Au moins un caractère qui n'est ni lettre ni chiffre
 
         // Si une seule des règles n'est pas respectée
@@ -118,14 +118,14 @@ class AuthController
             // $_SESSION['joueur'] = $joueur;
             $_SESSION['id_joueur'] = $monId;
 
-            // NOUVEAU : On garde son pseudo en mémoire
+            // Conserve le pseudo en session
             $_SESSION['pseudo_joueur'] = $identifiant;
 
             // $_SESSION['idTeam'] = $equipe;
             // $equipeDuJoueur = new ModelEquipe($equipe);
             // $_SESSION['nomTeam'] = $equipeDuJoueur->getNomEquipe();
 
-            // NOUVEAU : Un nouveau joueur n'est jamais admin
+            // Un joueur créé via l'inscription n'est pas administrateur
             $_SESSION['is_admin'] = 0;
 
             $_SESSION['flash_message_succes'] = "Bienvenue au centre Five M2L ! Ton compte a bien été créé.";
@@ -147,7 +147,10 @@ class AuthController
 
         $pseudo = $_POST['user'] ?? '';
         $mdp = $_POST['pw'] ?? '';
-        // Verify credentials against joueur table
+        $_SESSION['form_data_connexion'] = [
+            'user' => $pseudo,
+        ];
+        // Vérifie les identifiants dans la table joueur
         $player = ModelJoueur::getJoueurByPseudo($pseudo);
         if ($player && password_verify($mdp, $player['pw'])) {
 
@@ -157,16 +160,16 @@ class AuthController
             // SUCCÈS : On connecte le joueur
             $_SESSION['id_joueur'] = $player['id_joueur'];
 
-            // NOUVEAU : On garde son pseudo en mémoire pour le Header !
+            // Conserve le pseudo en session pour l'affichage
             $_SESSION['pseudo_joueur'] = $pseudo;
 
-            // NOUVEAU : On sauvegarde son statut (0 = Joueur, 1 = Admin)
+            // Enregistre le statut utilisateur (0 = joueur, 1 = admin)
             $_SESSION['is_admin'] = $player['is_admin'];
             $_SESSION['idTeam'] = $player['id_equipe'];
             $_SESSION['nomTeam'] = $player['id_equipe'] ? ModelEquipe::getNomEquipe($player['id_equipe']) : null;
 
-            // On nettoie le pseudo temporaire
-            unset($_SESSION['nom_utilisateur']);
+            // On nettoie les champs temporaires de formulaire
+            unset($_SESSION['form_data_connexion']);
 
 
             header('Location: index.php?action=profile');

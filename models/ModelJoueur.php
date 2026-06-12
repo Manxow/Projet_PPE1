@@ -175,8 +175,8 @@ class ModelJoueur
             $pdo = database::Connexion();
             $stmt = $pdo->prepare($requete);
 
-            $nom_utilisateur = $_SESSION['nom_utilisateur'] ?? null;
-            $pw = $_SESSION['pw'] ?? null;
+            $nom_utilisateur = $identifiant;
+            $pw = $mdp;
 
             $stmt->bindParam(':nom_utilisateur', $nom_utilisateur);
             $stmt->bindParam(':pw', $pw);
@@ -276,8 +276,8 @@ class ModelJoueur
         try {
             $requete = "SELECT * FROM joueur WHERE id_joueur = :id";
             // 1. Connexion à la base de données 
-            // ⚠️ À ADAPTER : Si tu as déjà un fichier de connexion (ex: database.php), 
-            // utilise ta variable existante au lieu de recréer un nouveau PDO ici.
+            // Si tu as déjà un fichier de connexion (ex: database.php), 
+            // utilise la variable existante au lieu de recréer un PDO ici.
             $pdo = database::Connexion();
 
             // On demande à PDO d'afficher les erreurs s'il y en a

@@ -4,6 +4,93 @@ require_once __DIR__ . '/../config/database.php';
 
 class ModelMatch
 {
+    private static function getDateDebutTournoi($id_tournoi)
+    {
+        $pdo = database::Connexion();
+        $stmt = $pdo->prepare("SELECT date_debut FROM tournoi WHERE id_tournoi = :id_t LIMIT 1");
+        $stmt->execute([':id_t' => (int)$id_tournoi]);
+        $dateDebut = $stmt->fetchColumn();
+
+        if (!$dateDebut) {
+            return new DateTimeImmutable(date('Y-m-d'));
+        }
+
+        return new DateTimeImmutable($dateDebut);
+    }
+
+    private static function construireRoundsRoundRobin(array $equipes)
+    {
+        $teams = array_values($equipes);
+        if (count($teams) < 2) {
+            return [];
+        }
+
+        // Algorithme "circle method" pour garantir au plus 1 match/jour/équipe.
+        if (count($teams) % 2 !== 0) {
+            $teams[] = null;
+        }
+
+        $nb = count($teams);
+        $nbRounds = $nb - 1;
+        $half = (int)($nb / 2);
+        $rounds = [];
+
+        for ($r = 0; $r < $nbRounds; $r++) {
+            $matches = [];
+            for ($i = 0; $i < $half; $i++) {
+                $a = $teams[$i];
+                $b = $teams[$nb - 1 - $i];
+                if ($a !== null && $b !== null) {
+                    $matches[] = [(int)$a, (int)$b];
+                }
+            }
+            $rounds[] = $matches;
+
+            $fixed = $teams[0];
+            $rest = array_slice($teams, 1);
+            $last = array_pop($rest);
+            array_unshift($rest, $last);
+            $teams = array_merge([$fixed], $rest);
+        }
+
+        return $rounds;
+    }
+
+    public static function calculerProchaineDateMatch($id_tournoi, $id_equipe1, $id_equipe2, $heure = '18:00:00')
+    {
+        $pdo = database::Connexion();
+        $baseDate = self::getDateDebutTournoi($id_tournoi);
+
+        $sql = "SELECT DISTINCT DATE(date_match) AS jour
+                FROM rencontre
+                WHERE id_tournoi = :id_t
+                  AND date_match IS NOT NULL
+                  AND (
+                    id_equipe1 IN (:eq1, :eq2)
+                    OR id_equipe2 IN (:eq1, :eq2)
+                  )";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':id_t' => (int)$id_tournoi,
+            ':eq1' => (int)$id_equipe1,
+            ':eq2' => (int)$id_equipe2,
+        ]);
+
+        $joursOccupes = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $jour) {
+            if ($jour) {
+                $joursOccupes[$jour] = true;
+            }
+        }
+
+        $candidate = $baseDate;
+        while (isset($joursOccupes[$candidate->format('Y-m-d')])) {
+            $candidate = $candidate->modify('+1 day');
+        }
+
+        return $candidate->format('Y-m-d') . ' ' . $heure;
+    }
+
     /**
      * Crée automatiquement tous les matchs pour une poule donnée
      * (tous les équipes jouent contre tous)
@@ -24,18 +111,59 @@ class ModelMatch
             return false; // Pas assez d'équipes
         }
 
-        // 2. Créer les matchs (combinaisons sans répétition : A vs B, A vs C, A vs D, B vs C, B vs D, C vs D)
-        for ($i = 0; $i < count($equipes); $i++) {
-            for ($j = $i + 1; $j < count($equipes); $j++) {
+        // 2. Planifier les matchs en round-robin : 1 journée = 1 match max par équipe.
+        $dateDebut = self::getDateDebutTournoi($id_tournoi);
+        $rounds = self::construireRoundsRoundRobin($equipes);
+
+        foreach ($rounds as $indexRound => $matchesRound) {
+            $jour = $dateDebut->modify('+' . $indexRound . ' day');
+
+            foreach ($matchesRound as $indexMatch => $pair) {
+                $heure = sprintf('%02d:00:00', 18 + ($indexMatch * 2));
+                $dateMatch = $jour->format('Y-m-d') . ' ' . $heure;
+                $eq1 = (int)$pair[0];
+                $eq2 = (int)$pair[1];
+
+                // Si le match existe déjà (ordre peu importe), on complète la date manquante.
+                $sqlExist = "SELECT id_rencontre, date_match
+                             FROM rencontre
+                             WHERE id_tournoi = :id_t
+                               AND id_poule = :poule
+                               AND phase = 'poule'
+                               AND ((id_equipe1 = :eq1 AND id_equipe2 = :eq2)
+                                 OR (id_equipe1 = :eq2 AND id_equipe2 = :eq1))
+                             LIMIT 1";
+                $stmtExist = $pdo->prepare($sqlExist);
+                $stmtExist->execute([
+                    ':id_t' => (int)$id_tournoi,
+                    ':poule' => $poule,
+                    ':eq1' => $eq1,
+                    ':eq2' => $eq2,
+                ]);
+                $existant = $stmtExist->fetch(PDO::FETCH_ASSOC);
+
+                if ($existant) {
+                    if (empty($existant['date_match'])) {
+                        $sqlUpdate = "UPDATE rencontre SET date_match = :date_match WHERE id_rencontre = :id_m";
+                        $stmtUpdate = $pdo->prepare($sqlUpdate);
+                        $stmtUpdate->execute([
+                            ':date_match' => $dateMatch,
+                            ':id_m' => (int)$existant['id_rencontre'],
+                        ]);
+                    }
+                    continue;
+                }
+
                 $sql_insert = "INSERT INTO rencontre 
-                              (id_tournoi, id_poule, id_equipe1, id_equipe2, phase, statut)
-                              VALUES (:id_t, :poule, :eq1, :eq2, 'poule', 'à_jouer')";
+                              (id_tournoi, id_poule, id_equipe1, id_equipe2, date_match, phase, statut)
+                              VALUES (:id_t, :poule, :eq1, :eq2, :date_match, 'poule', 'à_jouer')";
                 $stmt_insert = $pdo->prepare($sql_insert);
                 $stmt_insert->execute([
-                    ':id_t' => $id_tournoi,
+                    ':id_t' => (int)$id_tournoi,
                     ':poule' => $poule,
-                    ':eq1' => $equipes[$i],
-                    ':eq2' => $equipes[$j]
+                    ':eq1' => $eq1,
+                    ':eq2' => $eq2,
+                    ':date_match' => $dateMatch,
                 ]);
             }
         }

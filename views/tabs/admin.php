@@ -1,3 +1,11 @@
+<?php
+$sous_onglet = $sous_onglet ?? 'attente';
+$equipesEnAttente = $equipesEnAttente ?? [];
+$equipesValidees = $equipesValidees ?? [];
+$listeTournois = $listeTournois ?? [];
+$nbTournoisNotif = $nbTournoisNotif ?? 0;
+?>
+
 <div class="carte-action carte-navigation w-m">
     <div class="hub-equipe-entete">
         <h1 class="titre-sans-marge-haut">👑 Espace d'Administration</h1>
@@ -18,11 +26,8 @@
 
         <a href="index.php?action=admin_panel&sous_onglet=tournois" class="sous-onglet <?= $sous_onglet == 'tournois' ? 'actif' : '' ?>">
             🏆 Gérer Tournois
-            <?php
-            $nbTournoisPleins = ModelTournoi::getNbTournoisComplets();
-            if ($nbTournoisPleins > 0):
-            ?>
-                <span class="badge-notification"><?= $nbTournoisPleins ?></span>
+            <?php if ($nbTournoisNotif > 0): ?>
+                <span class="badge-notification"><?= $nbTournoisNotif ?></span>
             <?php endif; ?>
         </a>
     </div>

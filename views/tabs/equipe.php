@@ -9,6 +9,14 @@
 <?php endif; ?>
 
 <?php
+$estConnecte = $estConnecte ?? false;
+$aUneEquipe = $aUneEquipe ?? false;
+$sous_onglet = $sous_onglet ?? 'liste';
+$listeEquipesValidees = $listeEquipesValidees ?? [];
+$joueursMonEquipe = $joueursMonEquipe ?? [];
+$nomDeMonEquipe = $nomDeMonEquipe ?? null;
+$statutEquipe = $statutEquipe ?? null;
+$idCapitaine = $idCapitaine ?? null;
 $editEquipeId = $_GET['edit_equipe_id'] ?? null;
 $estAdmin = isset($_SESSION['is_admin']) && $_SESSION['is_admin'] == 1;
 ?>

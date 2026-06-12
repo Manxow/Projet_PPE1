@@ -1,4 +1,13 @@
 <div class="carte-action w-g">
+    <?php
+    $estConnecte = $estConnecte ?? false;
+    $aUneEquipe = $aUneEquipe ?? false;
+    $monTournoiEnCours = $monTournoiEnCours ?? null;
+    $prochainsTournois = $prochainsTournois ?? [];
+    $prochainsMatchs = $prochainsMatchs ?? [];
+    $derniersMatchs = $derniersMatchs ?? [];
+    ?>
+
     <h1 class="titre-centre titre-sans-marge-haut">Bienvenue au centre Five M2L !</h1>
 
     <?php if ($estConnecte && !$aUneEquipe): ?>

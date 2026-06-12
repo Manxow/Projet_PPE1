@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../models/ModelPoule.php';
 require_once __DIR__ . '/../models/ModelTournoi.php';
 require_once __DIR__ . '/../models/ModelEquipe.php';
+require_once __DIR__ . '/../models/ModelMatch.php';
 
 class PouleController
 {
@@ -47,12 +48,15 @@ class PouleController
                 ModelPoule::assignerEquipeAPoule($idTournoi, $idEquipe, $lettre);
                 $indexEquipe++;
             }
+
+            // Génère les matchs de la poule avec des dates auto-planifiées.
+            ModelMatch::genererMatchsPoule($idTournoi, $lettre);
         }
 
         // 5. Mise à jour du statut du tournoi (via ModelTournoi)
         ModelTournoi::updateStatut($idTournoi, 'en_cours');
 
-        $_SESSION['flash_message_succes'] = "Le tirage au sort a été effectué ! Les 4 poules sont prêtes.";
+        $_SESSION['flash_message_succes'] = "Le tirage au sort a été effectué ! Les 4 poules et leurs matchs ont été générés.";
         header("Location: index.php?action=admin_panel&sous_onglet=tournois");
         exit();
     }

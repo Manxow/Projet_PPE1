@@ -1,20 +1,14 @@
 <?php
 // On vérifie de manière universelle si une session joueur existe
 $estConnecte = isset($_SESSION['id_joueur']);
+$typePage = $typePage ?? '';
+$action = $action ?? '';
+$fichierVue = $fichierVue ?? 'tabs/accueil.php';
 
 // --- CALCUL DES NOTIFICATIONS ADMIN ---
-$nbEquipesNotif = 0;
-$nbTournoisNotif = 0;
-$totalNotifs = 0;
-
-if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] == 1) {
-    require_once __DIR__ . '/../models/ModelEquipe.php';
-    require_once __DIR__ . '/../models/ModelTournoi.php';
-
-    $nbEquipesNotif = ModelEquipe::getNbEquipesEnAttente();
-    $nbTournoisNotif = ModelTournoi::getNbTournoisComplets();
-    $totalNotifs = $nbEquipesNotif + $nbTournoisNotif;
-}
+$nbEquipesNotif = (int)($_SESSION['notif_nb_equipes'] ?? 0);
+$nbTournoisNotif = (int)($_SESSION['notif_nb_tournois'] ?? 0);
+$totalNotifs = $nbEquipesNotif + $nbTournoisNotif;
 ?>
 
 <!DOCTYPE html>

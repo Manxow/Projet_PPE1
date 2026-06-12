@@ -1,16 +1,16 @@
 /* ==========================================================================
    SOMMAIRE STYLE.CSS
-   1. BASE & RESET
+   1. FOND & NORMALISATION (Body, Background)
    2. LAYOUT (Structure Globale : Header, Contenu)
    3. COMPOSANTS UI (Boutons, Alertes, Onglets)
    4. FORMULAIRES (Champs, Labels, Actions)
-   5. VUES SPÉCIFIQUES (Accueil, Équipe, Admin)
+   5. VUES SPÉCIFIQUES (Accueil, Équipe, Tournoi, Admin)
    6. UTILITAIRES (Marges, Alignements)
    ========================================================================== */
 
 
 /* ==========================================================================
-   1. BASE & RESET
+    1. FOND & NORMALISATION (Body, Background)
    ========================================================================== */
 body {
     /* Ton ancienne police d'écriture et tes marges restent ici */
@@ -18,13 +18,13 @@ body {
     margin: 0;
     padding: 0;
 
-    /* --- LE NOUVEAU FOND --- */
+    /* --- Fond principal --- */
     /* 1. Le filtre sombre (rgba) pour la lisibilité */
-    /* 2. L'URL de l'image (attention au chemin ../img/) */
+    /* 2. L'URL de l'image */
     background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
         url('../img/terrain2.jpg');
 
-    /* On centre l'image, on empêche la répétition, et on la fixe au scroll */
+    /* On centre l'image, on empêche la répétition, et on la fixe lorsque l'on scroll */
     background-position: center center;
     background-repeat: no-repeat;
     background-attachment: fixed;
@@ -46,7 +46,7 @@ header {
     align-items: center;
     padding: 10px 20px;
     position: sticky;
-    /* Reste en haut si vous scrollez */
+    /* Reste en haut lorsque l'on scroll */
     top: 0;
     z-index: 1000;
     /* Reste au-dessus du reste du contenu */

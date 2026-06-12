@@ -9,12 +9,12 @@ if (session_status() === PHP_SESSION_NONE) {
 
 class JoueurController
 {
-    public function afficherInscriptionJoueur() //OLD
+    public function afficherInscriptionJoueur() // ancienne version
     {
         $listeEquipes = ModelEquipe::getAllEquipes();
         $typePage = 'auth';
         $fichierVue = 'views/inscriptionjoueur.php';
-        $estConnecte = isset($_SESSION['joueur']);
+        $estConnecte = isset($_SESSION['id_joueur']);
         require_once __DIR__ . '/../views/layout.php';
     }
 
@@ -88,7 +88,7 @@ class JoueurController
                 exit;
             }
 
-            // Le nouveau mot de passe est-il différent de l'ancien ?
+            // Vérifier que le mot de passe proposé est différent de l'ancien
             if ($oldpw === $newpw) {
                 $_SESSION['flash_message_erreur'] = "Le nouveau mot de passe doit être différent de l'ancien.";
                 header('Location: index.php?action=profile');
@@ -138,7 +138,7 @@ class JoueurController
         $equipe = !empty($_POST['team']) ? $_POST['team'] : null;
         $code_saisi = trim($_POST['code_equipe'] ?? '');
 
-        // --- NOUVEAU : VÉRIFICATION DU CHANGEMENT D'ÉQUIPE ---
+        // Vérification du changement d'équipe
         // 1. On récupère les infos actuelles du joueur AVANT la modification
         $joueurActuel = ModelJoueur::getJoueurById($id);
         $ancienne_equipe = $joueurActuel['id_equipe'] ?? null;
@@ -161,7 +161,7 @@ class JoueurController
         ModelJoueur::updateJoueur($id, $user, $nom, $prenom, $poste, $niveau, $equipe);
         $messageSucces .= "Profil mis à jour.";
 
-        // NOUVEAU : On met à jour le pseudo dans la session au cas où il l'aurait modifié
+        // Met à jour le pseudo en session après modification
         $_SESSION['pseudo_joueur'] = $user;
 
         // Mise à jour du cache de l'équipe en session

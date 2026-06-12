@@ -1,4 +1,8 @@
 <div class="carte-action w-g">
+    <?php
+    $estCapitaine = $estCapitaine ?? false;
+    ?>
+
     <div class="hub-equipe-entete">
         <h1 class="titre-sans-marge-haut">🏆 Tournois & Compétitions</h1>
         <p>Rejoignez un tournoi pour affronter les meilleures équipes de la M2L.</p>
@@ -62,7 +66,7 @@
 
                         <div class="actions-tournoi">
                             <?php if ($estCapitaine): ?>
-                                <?php if (ModelTournoi::estDejaInscrit($_SESSION['idTeam'], $t['id_tournoi'])): ?>
+                                <?php if (!empty($t['est_deja_inscrit'])): ?>
                                     <span class="badge-inscrit">Inscrit ✅</span>
                                 <?php elseif ($t['nb_inscrits'] < 16): ?>
                                     <form action="index.php?action=inscription_tournoi" method="POST" class="form-sans-marge">
@@ -89,7 +93,7 @@
 
                     <?php if ($t['statut'] === 'en_cours' && isset($t['poules'])): ?>
                         <?php
-                        $matchsTournoi = ModelMatch::getMatchsTournoi($t['id_tournoi']);
+                        $matchsTournoi = $t['matchs_tournoi'] ?? [];
                         $matchsParPoule = ['A' => [], 'B' => [], 'C' => [], 'D' => []];
                         foreach ($matchsTournoi as $match) {
                             if ($match['id_poule'] && isset($matchsParPoule[$match['id_poule']])) {
@@ -343,7 +347,7 @@
                 </div>
 
                 <?php
-                $matchsTermine = ModelMatch::getMatchsTournoi($t['id_tournoi']);
+                $matchsTermine = $t['matchs_tournoi'] ?? [];
                 $matchsParPouleTermine = ['A' => [], 'B' => [], 'C' => [], 'D' => []];
                 foreach ($matchsTermine as $match) {
                     if ($match['id_poule'] && isset($matchsParPouleTermine[$match['id_poule']])) {

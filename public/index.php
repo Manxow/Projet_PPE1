@@ -2,10 +2,19 @@
 // public/index.php
 require_once __DIR__ . '/../models/ModelJoueur.php';
 require_once __DIR__ . '/../models/ModelEquipe.php';
+require_once __DIR__ . '/../models/ModelTournoi.php';
 
 // Initialisation de la session si elle n'existe pas encore
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
+}
+
+// Prépare les notifications admin côté routage (et non dans les vues).
+$_SESSION['notif_nb_equipes'] = 0;
+$_SESSION['notif_nb_tournois'] = 0;
+if (isset($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1) {
+    $_SESSION['notif_nb_equipes'] = (int)ModelEquipe::getNbEquipesEnAttente();
+    $_SESSION['notif_nb_tournois'] = (int)ModelTournoi::getNbTournoisComplets();
 }
 
 // Récupération de l'action demandée (par défaut 'accueil')
