@@ -121,12 +121,11 @@ class ModelJoueur
 
 
 
-    //AJOUTER UTILISATEUR (DANS BASE DE DONNEES)
-
+    //AJOUTER UTILISATEUR
     public function AjouterJoueur()
     {
         try {
-            // La requête SQL utilise des marqueurs nommés (:quelquechose)
+
             $requete = 'INSERT INTO joueur (user, pw, nom, prenom, poste, niveau, id_equipe) 
                     VALUES (:nom_utilisateur, :pw, :nom, :prenom, :poste, :niveau, :equipe)';
 
@@ -141,7 +140,6 @@ class ModelJoueur
             $niveau = $this->getNiveau();
             $equipe = $this->getEquipe();
 
-            // CORRECTION ICI : On utilise les noms, pas les chiffres
 
             $stmt->bindParam(':nom_utilisateur', $nom_utilisateur);
             $stmt->bindParam(':pw', $pw);
@@ -243,7 +241,6 @@ class ModelJoueur
     public function getMonId()
     {
         try {
-            // La requête SQL utilise des marqueurs nommés (:quelquechose)
             $requete = 'SELECT id_joueur
             FROM joueur
             WHERE user = :nom_utilisateur
@@ -256,7 +253,6 @@ class ModelJoueur
             $pw = $this->getPassword();
 
 
-            // CORRECTION ICI : On utilise les noms, pas les chiffres
             $stmt->bindParam(':nom_utilisateur', $nom_utilisateur);
             $stmt->bindParam(':pw', $pw);
 
@@ -276,14 +272,13 @@ class ModelJoueur
         try {
             $requete = "SELECT * FROM joueur WHERE id_joueur = :id";
             // 1. Connexion à la base de données 
-            // Si tu as déjà un fichier de connexion (ex: database.php), 
-            // utilise la variable existante au lieu de recréer un PDO ici.
+
             $pdo = database::Connexion();
 
             // On demande à PDO d'afficher les erreurs s'il y en a
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-            // 2. Préparation de la requête (Le :id est un paramètre sécurisé)
+            // 2. Préparation de la requête 
             $stmt = $pdo->prepare($requete);
             $stmt->bindParam(':id', $id_joueur, PDO::PARAM_INT);
 
@@ -291,10 +286,9 @@ class ModelJoueur
             $stmt->execute();
 
             // 4. On récupère le résultat sous forme de tableau associatif
-            // FETCH_ASSOC permet d'avoir $joueur['nom'] au lieu de $joueur[1]
             $mon_joueur = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            // 5. On renvoie le joueur au Contrôleur (ou "false" si l'ID n'existe pas)
+            // 5. On renvoie le joueur au Contrôleur
             return $mon_joueur;
         } catch (Exception $e) {
             // S'il y a un problème avec la base de données, on affiche l'erreur

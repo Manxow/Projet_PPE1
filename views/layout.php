@@ -5,7 +5,7 @@ $typePage = $typePage ?? '';
 $action = $action ?? '';
 $fichierVue = $fichierVue ?? 'tabs/accueil.php';
 
-// --- CALCUL DES NOTIFICATIONS ADMIN ---
+// --- NOTIFICATIONS ADMIN ---
 $nbEquipesNotif = (int)($_SESSION['notif_nb_equipes'] ?? 0);
 $nbTournoisNotif = (int)($_SESSION['notif_nb_tournois'] ?? 0);
 $totalNotifs = $nbEquipesNotif + $nbTournoisNotif;

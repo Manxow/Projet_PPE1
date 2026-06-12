@@ -4,7 +4,7 @@ require_once __DIR__ . '/../config/database.php';
 class ModelTournoi
 {
 
-    // Récupérer les tournois à venir (ceux qui ne sont pas 'termine')
+    // Récupérer les tournois à venir
     public static function getTournoisDisponibles()
     {
         $pdo = database::Connexion();
@@ -171,9 +171,7 @@ class ModelTournoi
         ]);
     }
 
-    /**
-     * Les prochains tournois (hors tournois déjà en cours/terminés).
-     */
+    //Les prochains tournois (hors tournois déjà en cours/terminés).
     public static function getProchainsTournois($limit = 3)
     {
         $pdo = database::Connexion();
@@ -189,9 +187,7 @@ class ModelTournoi
         return $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Le tournoi en cours du joueur (via son équipe), s'il existe.
-     */
+    // Le tournoi en cours du joueur (via son équipe), s'il existe.
     public static function getTournoiEnCoursEquipe($id_equipe)
     {
         $pdo = database::Connexion();
@@ -209,7 +205,7 @@ class ModelTournoi
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    // Récupérer les tournois terminés (statut = 'termine')
+    // Récupérer les tournois terminés
     public static function getTournoisTermines()
     {
         $pdo = database::Connexion();
@@ -221,9 +217,8 @@ class ModelTournoi
         return $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Equipes participantes d'un tournoi (ordre d'inscription).
-     */
+    // Equipes participantes d'un tournoi
+
     public static function getParticipantsTournoi($id_tournoi)
     {
         $pdo = database::Connexion();

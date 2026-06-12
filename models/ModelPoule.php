@@ -5,9 +5,8 @@ require_once __DIR__ . '/../config/database.php';
 class ModelPoule
 { // On suppose que tu as une classe Model de base pour le PDO
 
-    /**
-     * Récupère les 16 équipes inscrites à un tournoi spécifique
-     */
+    // Récupère les 16 équipes inscrites à un tournoi spécifique
+
     public static function getInscritsPourTirage($idTournoi)
     {
         $pdo = database::Connexion();
@@ -19,9 +18,8 @@ class ModelPoule
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Assigne une lettre de poule (A, B, C, D) à une équipe pour un tournoi
-     */
+    //Assigne une lettre de poule à une équipe pour un tournoi
+
     public static function assignerEquipeAPoule($idTournoi, $idEquipe, $lettrePoule)
     {
         $pdo = database::Connexion();
@@ -36,9 +34,8 @@ class ModelPoule
         ]);
     }
 
-    /**
-     * Récupère toutes les équipes d'un tournoi, triées par poule
-     */
+    // Récupère toutes les équipes d'un tournoi, triées par poule
+
     public static function getPoulesComplet($idTournoi)
     {
         $pdo = database::Connexion();

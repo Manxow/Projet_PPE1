@@ -21,7 +21,7 @@ if (isset($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1) {
 $action = $_GET['action'] ?? 'accueil';
 
 // =========================================================================
-// LE ROUTEUR PRINCIPAL (Aiguilleur)
+// ROUTEUR PRINCIPAL
 // =========================================================================
 switch ($action) {
 
@@ -34,7 +34,7 @@ switch ($action) {
         break;
 
     // ---------------------------------------------------------------------
-    // 2. AUTHENTIFICATION (Connexion, Déconnexion, Traitements)
+    // 2. AUTHENTIFICATION
     // ---------------------------------------------------------------------
     case 'connexion':
         require_once __DIR__ . '/../controllers/AuthController.php';
@@ -80,7 +80,7 @@ switch ($action) {
         break;
 
     // ---------------------------------------------------------------------
-    // 4. GESTION DES ÉQUIPES (Côté Joueur / Capitaine)
+    // 4. GESTION DES ÉQUIPES pour Joueur & Capitaine
     // ---------------------------------------------------------------------
     case 'equipe':
         require_once __DIR__ . '/../controllers/EquipeController.php';
@@ -103,7 +103,7 @@ switch ($action) {
         break;
 
     // ---------------------------------------------------------------------
-    // 5. ZONE SPORTIVE (Tournois & Statistiques côté Joueur)
+    // 5. ZONE SPORTIVE 
     // ---------------------------------------------------------------------
     case 'tournoi':
         require_once __DIR__ . '/../controllers/TournoiController.php';
@@ -134,7 +134,7 @@ switch ($action) {
         break;
 
     // =====================================================================
-    // 8. ZONE ADMINISTRATION (Réservé aux Admins)
+    // 8. ZONE ADMINISTRATION 
     // =====================================================================
     case 'admin_panel':
         require_once __DIR__ . '/../controllers/AdminController.php';
@@ -198,7 +198,7 @@ switch ($action) {
 
 
     // ---------------------------------------------------------------------
-    // 7. SÉCURITÉ (Page introuvable ou URL bidouillée)
+    // 7. SÉCURITÉ
     // ---------------------------------------------------------------------
     default:
         // Redirection silencieuse vers l'accueil

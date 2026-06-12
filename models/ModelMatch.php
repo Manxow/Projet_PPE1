@@ -93,7 +93,6 @@ class ModelMatch
 
     /**
      * Crée automatiquement tous les matchs pour une poule donnée
-     * (tous les équipes jouent contre tous)
      */
     public static function genererMatchsPoule($id_tournoi, $poule)
     {
@@ -226,7 +225,7 @@ class ModelMatch
                 return ['succes' => true, 'message' => 'Résultat saisi en attente de confirmation'];
             }
         } else {
-            // Deuxième saisie (vérifier si elle correspond)
+            // Deuxième saisie)
             if ($match['buts_equipe1_saisie1'] == $buts_eq1 && $match['buts_equipe2_saisie1'] == $buts_eq2) {
                 // Les résultats correspondent !
                 $sql_update = "UPDATE rencontre SET 
@@ -411,8 +410,30 @@ class ModelMatch
                 WHERE i.id_tournoi = :id_t AND i.poule = :poule
                 GROUP BY i.id_equipe, e.nom
                 ORDER BY points DESC,
-                         (buts_pour - buts_contre) DESC,
-                         buts_pour DESC,
+                         SUM(
+                            CASE
+                                WHEN r.id_rencontre IS NULL THEN 0
+                                WHEN r.id_equipe1 = i.id_equipe THEN r.buts_equipe1_final
+                                WHEN r.id_equipe2 = i.id_equipe THEN r.buts_equipe2_final
+                                ELSE 0
+                            END
+                         ) -
+                         SUM(
+                            CASE
+                                WHEN r.id_rencontre IS NULL THEN 0
+                                WHEN r.id_equipe1 = i.id_equipe THEN r.buts_equipe2_final
+                                WHEN r.id_equipe2 = i.id_equipe THEN r.buts_equipe1_final
+                                ELSE 0
+                            END
+                         ) DESC,
+                         SUM(
+                            CASE
+                                WHEN r.id_rencontre IS NULL THEN 0
+                                WHEN r.id_equipe1 = i.id_equipe THEN r.buts_equipe1_final
+                                WHEN r.id_equipe2 = i.id_equipe THEN r.buts_equipe2_final
+                                ELSE 0
+                            END
+                         ) DESC,
                          e.nom ASC";
 
         $stmt = $pdo->prepare($sql);
