@@ -10,10 +10,10 @@ class database
         // Si la connexion n'existe pas encore, on la crée
         if (self::$instance === null) {
 
-            $host = 'localhost';
-            $dbname = 'tournoi_five';
-            $user = 'root';
-            $password = '';
+            $host = '172.22.100.17';
+            $dbname = 'ppe1_matthieu';
+            $user = 'matthieu';
+            $password = 'Bonjour123!';
 
             try {
                 $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8";
