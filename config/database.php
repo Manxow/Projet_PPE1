@@ -29,29 +29,29 @@ class database
 
     }
 
-
     public static function Connexion()
     {
 		// Si la connexion n'existe pas encore, on la crée
-		if (self:: === null) {
-			 = self::ObtenirInfosDB();
-			if ( === null) {
-					=self::['localhost'];
+		if (self::$instance === null) {
+			$db = self::ObtenirInfosDB();
+			if ($db === null) {
+					$db=self::$dbInfos['localhost'];
 			}
 
 			try {
-				 = "mysql:host=".['dbhost'].";dbname=".['dbname'].";charset=utf8";
+				$dsn = "mysql:host=".$db['dbhost'].";dbname=".$db['dbname'].";charset=utf8";
 				// On active les erreurs PDO pour faciliter le débogage
-				self:: = new PDO(, ['dbuser'], ['dbpass']);
-				self::->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+				self::$instance = new PDO($dsn, $db['dbuser'], $db['dbpass']);
+				self::$instance->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 				// récupérer les résultats sous forme de tableau assoc
-				self::->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-			} catch (PDOException ) {
-				die('Erreur de connexion à la base de données : ' . ->getMessage());
+				self::$instance->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+			} catch (PDOException $e) {
+				die('Erreur de connexion à la base de données : ' . $e->getMessage());
 			}
 
         // On retourne la connexion (nouvelle ou existante)
-        return self::;
+        return self::$instance;
     }
+
 }
